@@ -44,6 +44,7 @@ def fetch_poster(movie_id):
 
 def recommend(movie):
     index = movies[movies['title'] == movie].index[0]
+    
     distances = sorted(list(enumerate(similarity[index])), reverse=True, key=lambda x: x[1])
     recommended_movie_names = []
     recommended_movie_posters = []
@@ -52,23 +53,32 @@ def recommend(movie):
         movie_id = movies.iloc[i[0]].movie_id
         recommended_movie_posters.append(fetch_poster(movie_id))
         recommended_movie_names.append(movies.iloc[i[0]].title)
-        time.sleep(0.5)
+        # time.sleep(0.5)
 
     return recommended_movie_names,recommended_movie_posters
 
 
-st.header('Movie Recommender System')
 movies = pickle.load(open('model/movie_list.pkl','rb'))
 similarity = pickle.load(open('model/similarity.pkl','rb'))
 
+st.markdown("<h1 style='color:#FF5733;'>MovieMind</h1>", unsafe_allow_html=True)
+st.markdown("<h3 style='color:blue;'>Movie Recommendation System</h1>", unsafe_allow_html=True)
+
 movie_list = movies['title'].values
+
 selected_movie = st.selectbox(
     "Type or select a movie from the dropdown",
     movie_list
 )
 
 if st.button('Show Recommendation'):
+    message = st.empty()
+    message.text("Please wait a while, we are searching for movies.....")
+
     recommended_movie_names,recommended_movie_posters = recommend(selected_movie)
+
+    message.empty()
+
     col1, col2, col3, col4, col5 = st.columns(5)
     with col1:
         st.text(recommended_movie_names[0])
